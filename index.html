@@ -110,6 +110,10 @@
     margin-bottom: 20px;
   }
 
+  header[hidden] {
+    display: none;
+  }
+
   h1 {
     margin: 0;
     font-size: clamp(1.8rem, 4vw, 2.4rem);
@@ -524,8 +528,8 @@
 </head>
 <body class="high-contrast">
 
-<main class="app" aria-labelledby="game-title">
-  <header>
+<main class="app" aria-label="メロディータップ">
+  <header id="app-header">
     <h1 id="game-title">メロディータップ</h1>
     <p class="subtitle">お手本とおなじ音をえらぶ、音あそびゲーム</p>
   </header>
@@ -977,6 +981,7 @@
   }
 
   // ===== 画面切り替え =====
+  const appHeader = document.getElementById("app-header");
   const screens = {
     title: document.getElementById("screen-title"),
     rules: document.getElementById("screen-rules"),
@@ -989,6 +994,10 @@
     currentScreen = name;
     Object.values(screens).forEach(s => s.classList.remove("active"));
     screens[name].classList.add("active");
+
+    // ゲーム画面中はゲームタイトルを非表示にする
+    appHeader.hidden = (name === "game");
+
     if (name === "title") {
       startBGM();
       announce("タイトル画面。メロディータップ。単音モード、メロディーモード、またはルールせつめいをえらんでください。");
