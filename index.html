@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>音合わせタップっぷ</title>
+<title>メロディータップ</title>
 <style>
   :root {
     --bg: #f4f7fb;
@@ -526,7 +526,7 @@
 
 <main class="app" aria-labelledby="game-title">
   <header>
-    <h1 id="game-title">音合わせタップっぷ</h1>
+    <h1 id="game-title">メロディータップ</h1>
     <p class="subtitle">お手本とおなじ音をえらぶ、音あそびゲーム</p>
   </header>
 
@@ -842,7 +842,7 @@
     }
   }
 
-  // ===== BGM「音合わせタップっぷ」 =====
+  // ===== BGM「メロディータップ」 =====
   const BGM_MELODY = [
     523.25, 659.25, 783.99, 659.25,
     587.33, 698.46, 880.00, 783.99,
@@ -991,7 +991,7 @@
     screens[name].classList.add("active");
     if (name === "title") {
       startBGM();
-      announce("タイトル画面。音合わせタップっぷ。単音モード、メロディーモード、またはルールせつめいをえらんでください。");
+      announce("タイトル画面。メロディータップ。単音モード、メロディーモード、またはルールせつめいをえらんでください。");
     } else {
       stopBGM();
     }
