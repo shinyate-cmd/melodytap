@@ -157,12 +157,51 @@
     outline-offset: 3px;
   }
 
+  .difficulty-panel {
+    max-width: 420px;
+    margin: 16px auto 12px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--panel-bg);
+    border: 2px solid var(--border);
+    text-align: center;
+  }
+
+  .difficulty-label {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .difficulty-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .diff-btn {
+    padding: 10px 8px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    background: var(--ctrl-bg);
+    color: var(--text);
+    border: 2px solid var(--border);
+  }
+
+  .diff-btn[aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--primary-text);
+    border-color: var(--primary);
+  }
+
   .btn-stack {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    max-width: 400px;
-    margin: 24px auto 8px;
+    max-width: 420px;
+    margin: 18px auto 8px;
   }
 
   .btn-primary {
@@ -536,6 +575,14 @@
 
   <!-- タイトル画面 -->
   <section id="screen-title" class="screen active" aria-label="タイトル画面">
+    <div class="difficulty-panel" role="group" aria-label="難易度えらび">
+      <span class="difficulty-label">むずかしさ（難易度）</span>
+      <div class="difficulty-group">
+        <button class="diff-btn" type="button" data-diff="easy" aria-pressed="false">かんたん</button>
+        <button class="diff-btn" type="button" data-diff="normal" aria-pressed="true">ふつう</button>
+        <button class="diff-btn" type="button" data-diff="hard" aria-pressed="false">むずかしい</button>
+      </div>
+    </div>
     <div class="btn-stack">
       <button id="btn-start-single" class="btn-primary" type="button">単音モードではじめる</button>
       <button id="btn-start-melody" class="btn-melody" type="button">メロディーモードではじめる</button>
@@ -547,7 +594,7 @@
   <section id="screen-rules" class="screen" aria-label="ルール説明画面">
     <div class="rules-box">
       <ol>
-        <li>タイトル画面で「単音モード」か「メロディーモード」をえらびます。</li>
+        <li>タイトル画面で「かんたん・ふつう・むずかしい」と「単音モード／メロディーモード」をえらびます。</li>
         <li>画面上部の「音を鳴らす」ボタンを押すと、お手本の音（単音またはフレーズ）が鳴ります。</li>
         <li>その下に横一列で並んでいる4つの四角いボタンを押すと、それぞれちがう音やメロディーが鳴ります。</li>
         <li>お手本とおなじ音だと思ったボタンをえらび、「これで決定」ボタンを押してください。</li>
@@ -564,7 +611,7 @@
   <!-- ゲーム画面 -->
   <section id="screen-game" class="screen" aria-label="ゲーム画面">
     <div class="status-bar" aria-live="polite">
-      <span id="mode-badge" class="mode-badge">単音モード</span>
+      <span id="mode-badge" class="mode-badge">単音モード・ふつう</span>
       <span id="question-counter">第 1 問 / 全 5 問</span>
       <span id="score-counter">正解数: 0</span>
     </div>
@@ -656,12 +703,37 @@
 
   let currentScreen = "title";
   let gameMode = "single"; // "single" | "melody"
+  let difficulty = "normal"; // "easy" | "normal" | "hard"
   let questionIndex = 0;
   let score = 0;
   let currentChoices = [];
   let correctChoiceIndex = 0;
   let selectedPadIndex = null;
   let answered = false;
+
+  const DIFFICULTY_CONFIG = {
+    easy: {
+      label: "かんたん",
+      tempoScale: 1.35,
+      noteDurScale: 1.25,
+      sameInstrumentInMelody: false,
+      phraseTier: "easy"
+    },
+    normal: {
+      label: "ふつう",
+      tempoScale: 1.0,
+      noteDurScale: 1.0,
+      sameInstrumentInMelody: false,
+      phraseTier: "normal"
+    },
+    hard: {
+      label: "むずかしい",
+      tempoScale: 0.72,
+      noteDurScale: 0.82,
+      sameInstrumentInMelody: true,
+      phraseTier: "hard"
+    }
+  };
 
   // ===== 音カタログ =====
   const NOTE_FREQS = {
@@ -683,16 +755,24 @@
     { id: "bell", name: "ベル", notes: ["E4", "G4", "C5"] }
   ];
 
-  // メロディー・フレーズ一覧（3〜4音）
+  // メロディー・フレーズ一覧（全16種・難易度タグ付き）
   const MELODY_PHRASES = [
-    { id: "up3", name: "あがる3音", notes: ["C4", "E4", "G4"], stepMs: 280 },
-    { id: "down3", name: "さがる3音", notes: ["G4", "E4", "C4"], stepMs: 280 },
-    { id: "arch", name: "山なりの3音", notes: ["C4", "G4", "C4"], stepMs: 280 },
-    { id: "valley", name: "谷なりの3音", notes: ["G4", "C4", "G4"], stepMs: 280 },
-    { id: "scale4", name: "ドレミファ", notes: ["C4", "D4", "E4", "F4"], stepMs: 240 },
-    { id: "arpeggio4", name: "ドミソド", notes: ["C4", "E4", "G4", "C5"], stepMs: 240 },
-    { id: "hop4", name: "ぴょんぴょん", notes: ["E4", "G4", "E4", "C5"], stepMs: 250 },
-    { id: "fanfare4", name: "ファンファーレ", notes: ["C4", "C4", "G4", "C5"], stepMs: 240 }
+    { id: "up3", name: "あがる3音", notes: ["C4", "E4", "G4"], stepMs: 280, tier: "easy" },
+    { id: "down3", name: "さがる3音", notes: ["G4", "E4", "C4"], stepMs: 280, tier: "easy" },
+    { id: "arch", name: "山なりの3音", notes: ["C4", "G4", "C4"], stepMs: 280, tier: "easy" },
+    { id: "valley", name: "谷なりの3音", notes: ["G4", "C4", "G4"], stepMs: 280, tier: "easy" },
+    { id: "waltz3", name: "ワルツ3拍子", notes: ["C4", "G4", "E4"], stepMs: 260, tier: "easy" },
+    { id: "scale4", name: "ドレミファ", notes: ["C4", "D4", "E4", "F4"], stepMs: 240, tier: "normal" },
+    { id: "arpeggio4", name: "ドミソド", notes: ["C4", "E4", "G4", "C5"], stepMs: 240, tier: "normal" },
+    { id: "hop4", name: "ぴょんぴょん", notes: ["E4", "G4", "E4", "C5"], stepMs: 250, tier: "normal" },
+    { id: "fanfare4", name: "ファンファーレ", notes: ["C4", "C4", "G4", "C5"], stepMs: 240, tier: "normal" },
+    { id: "downScale4", name: "くだり坂4音", notes: ["C5", "A4", "G4", "E4"], stepMs: 240, tier: "normal" },
+    { id: "sunset4", name: "夕焼け風", notes: ["G4", "E4", "D4", "C4"], stepMs: 270, tier: "normal" },
+    { id: "skip5", name: "スキップ5音", notes: ["C4", "E4", "G4", "A4", "G4"], stepMs: 210, tier: "hard" },
+    { id: "canon5", name: "カノン風", notes: ["C4", "G4", "A4", "E4", "F4"], stepMs: 210, tier: "hard" },
+    { id: "sparkle5", name: "キラキラ5音", notes: ["C4", "C5", "A4", "G4", "E4"], stepMs: 200, tier: "hard" },
+    { id: "sync5", name: "おどる5音", notes: ["D4", "F4", "A4", "G4", "E4"], stepMs: 200, tier: "hard" },
+    { id: "climb5", name: "かけあがり5音", notes: ["C4", "D4", "E4", "G4", "C5"], stepMs: 190, tier: "hard" }
   ];
 
   const MELODY_INSTRUMENTS = [
@@ -834,15 +914,17 @@
   // ===== アイテム再生（単音／メロディー両対応） =====
   function playSoundItem(item) {
     clearScheduledNotes();
+    const cfg = DIFFICULTY_CONFIG[difficulty] || DIFFICULTY_CONFIG.normal;
     if (item.mode === "melody") {
+      const stepMs = Math.round(item.stepMs * cfg.tempoScale);
       item.notes.forEach((n, idx) => {
         const tid = setTimeout(() => {
-          playSingleTone(item.type, n, 0.55);
-        }, idx * item.stepMs);
+          playSingleTone(item.type, n, 0.55 * cfg.noteDurScale);
+        }, idx * stepMs);
         activeTimeouts.push(tid);
       });
     } else {
-      playSingleTone(item.type, item.note, 1.0);
+      playSingleTone(item.type, item.note, cfg.noteDurScale);
     }
   }
 
@@ -995,12 +1077,11 @@
     Object.values(screens).forEach(s => s.classList.remove("active"));
     screens[name].classList.add("active");
 
-    // ゲーム画面中はゲームタイトルを非表示にする
     appHeader.hidden = (name === "game");
 
     if (name === "title") {
       startBGM();
-      announce("タイトル画面。メロディータップ。単音モード、メロディーモード、またはルールせつめいをえらんでください。");
+      announce("タイトル画面。メロディータップ。むずかしさをえらんで、単音モードかメロディーモードをはじめてください。");
     } else {
       stopBGM();
     }
@@ -1018,6 +1099,15 @@
 
   function buildSingleChoices() {
     const pool = [];
+    if (difficulty === "easy") {
+      const easyTypes = SOUND_TYPES.filter(t => ["piano", "dog", "bell"].includes(t.id));
+      easyTypes.forEach(t => {
+        pool.push({ mode: "single", type: t.id, typeName: t.name, note: t.notes[0], label: t.name });
+      });
+      pool.push({ mode: "single", type: "piano", typeName: "ピアノ", note: "C5", label: "ピアノ（高い音）" });
+      return shuffle(pool).slice(0, 4);
+    }
+
     SOUND_TYPES.forEach(t => {
       t.notes.forEach(n => {
         pool.push({ mode: "single", type: t.id, typeName: t.name, note: n, label: t.name });
@@ -1026,17 +1116,45 @@
     return shuffle(pool).slice(0, 4);
   }
 
+  function getPhrasePoolForDifficulty() {
+    if (difficulty === "easy") {
+      return MELODY_PHRASES.filter(p => p.tier === "easy");
+    }
+    if (difficulty === "hard") {
+      return MELODY_PHRASES.filter(p => p.tier === "hard" || p.tier === "normal");
+    }
+    return MELODY_PHRASES.filter(p => p.tier !== "easy" || p.notes.length >= 3);
+  }
+
   function buildMelodyChoices() {
-    const inst = MELODY_INSTRUMENTS[Math.floor(Math.random() * MELODY_INSTRUMENTS.length)];
-    const phrases = shuffle(MELODY_PHRASES).slice(0, 4);
-    return phrases.map(p => ({
-      mode: "melody",
-      type: inst.id,
-      typeName: inst.name,
-      notes: p.notes,
-      stepMs: p.stepMs,
-      label: `${inst.name}・${p.name}`
-    }));
+    const cfg = DIFFICULTY_CONFIG[difficulty] || DIFFICULTY_CONFIG.normal;
+    const pool = getPhrasePoolForDifficulty();
+    const phrases = shuffle(pool).slice(0, 4);
+
+    if (cfg.sameInstrumentInMelody) {
+      const inst = MELODY_INSTRUMENTS[Math.floor(Math.random() * MELODY_INSTRUMENTS.length)];
+      return phrases.map(p => ({
+        mode: "melody",
+        type: inst.id,
+        typeName: inst.name,
+        notes: p.notes,
+        stepMs: p.stepMs,
+        label: `${inst.name}・${p.name}`
+      }));
+    }
+
+    const insts = shuffle(MELODY_INSTRUMENTS);
+    return phrases.map((p, i) => {
+      const inst = insts[i % insts.length];
+      return {
+        mode: "melody",
+        type: inst.id,
+        typeName: inst.name,
+        notes: p.notes,
+        stepMs: p.stepMs,
+        label: `${inst.name}・${p.name}`
+      };
+    });
   }
 
   const pads = Array.from(document.querySelectorAll(".pad"));
@@ -1050,14 +1168,15 @@
     selectedPadIndex = null;
     answered = false;
 
+    const diffLabel = DIFFICULTY_CONFIG[difficulty].label;
     const modeName = gameMode === "melody" ? "メロディーモード" : "単音モード";
-    document.getElementById("mode-badge").textContent = modeName;
+    document.getElementById("mode-badge").textContent = `${modeName}・${diffLabel}`;
     document.getElementById("question-counter").textContent = `第 ${questionIndex + 1} 問 / 全 ${TOTAL_QUESTIONS} 問`;
     document.getElementById("score-counter").textContent = `正解数: ${score}`;
     document.getElementById("hint-text").textContent =
       gameMode === "melody"
-        ? "お手本とおなじメロディー（フレーズ）のボタンをえらんでください"
-        : "お手本とおなじ音のボタンを4つの中からえらんでください";
+        ? `お手本とおなじメロディー（${diffLabel}）を4つの中からえらんでください`
+        : `お手本とおなじ音（${diffLabel}）を4つの中からえらんでください`;
 
     pads.forEach((pad) => {
       pad.classList.remove("selected", "correct", "wrong");
@@ -1071,7 +1190,7 @@
     btnNext.hidden = true;
     feedbackEl.textContent = "「音を鳴らす」ボタンを押してお手本を聞いてね。";
 
-    announce(`${modeName}、第${questionIndex + 1}問です。音を鳴らすボタンを押して、お手本を聞いてください。`);
+    announce(`${modeName}、${diffLabel}、第${questionIndex + 1}問です。音を鳴らすボタンを押して、お手本を聞いてください。`);
   }
 
   function startGame(mode) {
@@ -1083,6 +1202,16 @@
     setupQuestion();
   }
 
+  // ===== 難易度ボタン =====
+  const diffBtns = Array.from(document.querySelectorAll(".diff-btn"));
+  diffBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      difficulty = btn.dataset.diff;
+      diffBtns.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      announce(`むずかしさを${DIFFICULTY_CONFIG[difficulty].label}にしました。`);
+    });
+  });
+
   // ===== イベント設定 =====
   document.getElementById("btn-start-single").addEventListener("click", () => startGame("single"));
   document.getElementById("btn-start-melody").addEventListener("click", () => startGame("melody"));
@@ -1093,7 +1222,7 @@
   document.getElementById("btn-rules").addEventListener("click", () => {
     ensureAudio();
     showScreen("rules");
-    announce("ルール説明。単音モードかメロディーモードをえらびます。音を鳴らすボタンでお手本を聞き、下の4つのボタンから同じものをえらんで、これで決定を押してください。全5問です。");
+    announce("ルール説明。かんたん、ふつう、むずかしいからえらび、単音モードかメロディーモードではじめます。全5問です。");
   });
 
   document.getElementById("btn-rules-back").addEventListener("click", () => showScreen("title"));
