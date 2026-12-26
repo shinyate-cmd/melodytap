@@ -16,6 +16,9 @@
     --accent: #f59e0b;
     --accent-hover: #eab308;
     --accent-text: #1f2937;
+    --pitch: #7c3aed;
+    --pitch-hover: #6d28d9;
+    --pitch-text: #ffffff;
     --success: #16a34a;
     --success-text: #ffffff;
     --danger: #dc2626;
@@ -51,6 +54,9 @@
     --accent: #00e5ff;
     --accent-hover: #66f0ff;
     --accent-text: #000000;
+    --pitch: #ff9900;
+    --pitch-hover: #ffad33;
+    --pitch-text: #000000;
     --success: #00ff66;
     --success-text: #000000;
     --danger: #ff4444;
@@ -240,6 +246,19 @@
     background: var(--accent-hover);
   }
 
+  .btn-pitch {
+    background: var(--pitch);
+    color: var(--pitch-text);
+    padding: 18px 24px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    border: 3px solid var(--border);
+  }
+
+  .btn-pitch:hover {
+    background: var(--pitch-hover);
+  }
+
   .btn-secondary {
     background: #eef2f8;
     color: var(--text);
@@ -331,6 +350,71 @@
     color: var(--muted);
     font-size: 0.95rem;
     font-weight: 700;
+  }
+
+  /* 絶対音感モード用：練習用鍵盤（低いド〜高いド） */
+  .practice-keyboard-box {
+    margin-bottom: 18px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--panel-bg);
+    border: 2px solid var(--border);
+  }
+
+  .practice-keyboard-box[hidden] {
+    display: none;
+  }
+
+  .practice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+
+  .practice-status {
+    color: var(--muted);
+  }
+
+  .practice-status.locked {
+    color: var(--danger);
+  }
+
+  .keyboard-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+  }
+
+  .key-btn {
+    min-height: 78px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    background: var(--pad-bg);
+    color: var(--text);
+    border: 3px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+
+  .key-btn:hover:not(:disabled) {
+    background: #222222;
+    border-color: var(--accent);
+  }
+
+  .key-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border-style: dashed;
   }
 
   .pads-grid {
@@ -540,6 +624,12 @@
     border: 0;
   }
 
+  @media (max-width: 600px) {
+    .keyboard-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
   @media (max-width: 520px) {
     .app {
       padding: 20px 14px 24px;
@@ -586,6 +676,7 @@
     <div class="btn-stack">
       <button id="btn-start-single" class="btn-primary" type="button">単音モードではじめる</button>
       <button id="btn-start-melody" class="btn-melody" type="button">メロディーモードではじめる</button>
+      <button id="btn-start-pitch" class="btn-pitch" type="button">絶対音感モードではじめる</button>
       <button id="btn-rules" class="btn-secondary" type="button">ルールせつめい</button>
     </div>
   </section>
@@ -594,16 +685,16 @@
   <section id="screen-rules" class="screen" aria-label="ルール説明画面">
     <div class="rules-box">
       <ol>
-        <li>タイトル画面で「かんたん・ふつう・むずかしい」と「単音モード／メロディーモード」をえらびます。</li>
-        <li>画面上部の「音を鳴らす」ボタンを押すと、お手本の音（単音またはフレーズ）が鳴ります。</li>
-        <li>その下に横一列で並んでいる4つの四角いボタンを押すと、それぞれちがう音やメロディーが鳴ります。</li>
-        <li>お手本とおなじ音だと思ったボタンをえらび、「これで決定」ボタンを押してください。</li>
+        <li>タイトル画面で「かんたん・ふつう・むずかしい」とモード（単音／メロディー／絶対音感）をえらびます。</li>
+        <li><strong>絶対音感モード</strong>では、お手本を鳴らす前に練習用鍵盤（低いド〜高いド）で音を確認できます。一度お手本を鳴らすと、その問題は練習用鍵盤が使えなくなります。</li>
+        <li>4つのボタンからお手本とおなじ音・メロディーをえらび、「これで決定」を押してください。</li>
         <li>全部で5問あります。全問正解すると、特別なファンファーレと拍手が鳴ります！</li>
       </ol>
     </div>
     <div class="btn-stack">
       <button id="btn-rules-start-single" class="btn-primary" type="button">単音モードではじめる</button>
       <button id="btn-rules-start-melody" class="btn-melody" type="button">メロディーモードではじめる</button>
+      <button id="btn-rules-start-pitch" class="btn-pitch" type="button">絶対音感モードではじめる</button>
       <button id="btn-rules-back" class="btn-secondary" type="button">タイトルにもどる</button>
     </div>
   </section>
@@ -619,6 +710,15 @@
     <div class="model-area">
       <button id="btn-play-model" class="btn-model" type="button">音を鳴らす（お手本）</button>
       <p id="hint-text" class="hint-text">お手本とおなじ音のボタンを4つの中からえらんでください</p>
+    </div>
+
+    <!-- 絶対音感モード専用：練習用鍵盤 -->
+    <div id="practice-keyboard-box" class="practice-keyboard-box" hidden>
+      <div class="practice-header">
+        <span>練習用鍵盤（低いド〜高いド）</span>
+        <span id="practice-status" class="practice-status">お手本を聞く前：確認できます</span>
+      </div>
+      <div id="keyboard-grid" class="keyboard-grid" role="group" aria-label="練習用鍵盤"></div>
     </div>
 
     <div class="pads-grid" role="group" aria-label="4つの音ボタン">
@@ -692,7 +792,7 @@
 
   let bgmEnabled = true;
   let speechEnabled = true;
-  let highContrastEnabled = true; // 標準でハイコントラストON
+  let highContrastEnabled = true;
   const speechRates = [
     { label: "ゆっくり (0.8x)", value: 0.8 },
     { label: "ふつう (1.0x)", value: 1.0 },
@@ -702,7 +802,7 @@
   let speechRateIndex = 1;
 
   let currentScreen = "title";
-  let gameMode = "single"; // "single" | "melody"
+  let gameMode = "single"; // "single" | "melody" | "pitch"
   let difficulty = "normal"; // "easy" | "normal" | "hard"
   let questionIndex = 0;
   let score = 0;
@@ -710,29 +810,12 @@
   let correctChoiceIndex = 0;
   let selectedPadIndex = null;
   let answered = false;
+  let modelHeardInPitchMode = false;
 
   const DIFFICULTY_CONFIG = {
-    easy: {
-      label: "かんたん",
-      tempoScale: 1.35,
-      noteDurScale: 1.25,
-      sameInstrumentInMelody: false,
-      phraseTier: "easy"
-    },
-    normal: {
-      label: "ふつう",
-      tempoScale: 1.0,
-      noteDurScale: 1.0,
-      sameInstrumentInMelody: false,
-      phraseTier: "normal"
-    },
-    hard: {
-      label: "むずかしい",
-      tempoScale: 0.72,
-      noteDurScale: 0.82,
-      sameInstrumentInMelody: true,
-      phraseTier: "hard"
-    }
+    easy: { label: "かんたん", tempoScale: 1.35, noteDurScale: 1.25, sameInstrumentInMelody: false, phraseTier: "easy" },
+    normal: { label: "ふつう", tempoScale: 1.0, noteDurScale: 1.0, sameInstrumentInMelody: false, phraseTier: "normal" },
+    hard: { label: "むずかしい", tempoScale: 0.72, noteDurScale: 0.82, sameInstrumentInMelody: true, phraseTier: "hard" }
   };
 
   // ===== 音カタログ =====
@@ -747,6 +830,17 @@
     C5: 523.25
   };
 
+  const OCTAVE_NOTES = [
+    { note: "C4", name: "低いド" },
+    { note: "D4", name: "レ" },
+    { note: "E4", name: "ミ" },
+    { note: "F4", name: "ファ" },
+    { note: "G4", name: "ソ" },
+    { note: "A4", name: "ラ" },
+    { note: "B4", name: "シ" },
+    { note: "C5", name: "高いド" }
+  ];
+
   const SOUND_TYPES = [
     { id: "piano", name: "ピアノ", notes: ["C4", "E4", "G4", "C5"] },
     { id: "trumpet", name: "トランペット", notes: ["C4", "F4", "G4", "C5"] },
@@ -755,7 +849,6 @@
     { id: "bell", name: "ベル", notes: ["E4", "G4", "C5"] }
   ];
 
-  // メロディー・フレーズ一覧（全16種・難易度タグ付き）
   const MELODY_PHRASES = [
     { id: "up3", name: "あがる3音", notes: ["C4", "E4", "G4"], stepMs: 280, tier: "easy" },
     { id: "down3", name: "さがる3音", notes: ["G4", "E4", "C4"], stepMs: 280, tier: "easy" },
@@ -911,7 +1004,6 @@
     }
   }
 
-  // ===== アイテム再生（単音／メロディー両対応） =====
   function playSoundItem(item) {
     clearScheduledNotes();
     const cfg = DIFFICULTY_CONFIG[difficulty] || DIFFICULTY_CONFIG.normal;
@@ -928,7 +1020,7 @@
     }
   }
 
-  // ===== BGM「メロディータップ」 =====
+  // ===== BGM =====
   const BGM_MELODY = [
     523.25, 659.25, 783.99, 659.25,
     587.33, 698.46, 880.00, 783.99,
@@ -1076,16 +1168,54 @@
     currentScreen = name;
     Object.values(screens).forEach(s => s.classList.remove("active"));
     screens[name].classList.add("active");
-
     appHeader.hidden = (name === "game");
 
     if (name === "title") {
       startBGM();
-      announce("タイトル画面。メロディータップ。むずかしさをえらんで、単音モードかメロディーモードをはじめてください。");
+      announce("タイトル画面。メロディータップ。むずかしさをえらんで、モードをはじめてください。");
     } else {
       stopBGM();
     }
   }
+
+  // ===== 練習用鍵盤の初期化 =====
+  const keyboardBox = document.getElementById("practice-keyboard-box");
+  const keyboardGrid = document.getElementById("keyboard-grid");
+  const practiceStatusEl = document.getElementById("practice-status");
+  let practiceKeys = [];
+
+  function initPracticeKeyboard() {
+    keyboardGrid.innerHTML = "";
+    practiceKeys = OCTAVE_NOTES.map((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "key-btn";
+      btn.textContent = item.name;
+      btn.setAttribute("aria-label", `練習用鍵盤 ${item.name}`);
+      btn.addEventListener("click", () => {
+        if (gameMode !== "pitch" || modelHeardInPitchMode || answered) return;
+        playSingleTone("piano", item.note, 0.7);
+        announce(`練習用鍵盤、${item.name}`);
+      });
+      keyboardGrid.appendChild(btn);
+      return btn;
+    });
+  }
+
+  function setPracticeKeyboardLocked(locked) {
+    practiceKeys.forEach((btn) => {
+      btn.disabled = locked;
+    });
+    if (locked) {
+      practiceStatusEl.textContent = "お手本を聞いたためロック中（聴けません）";
+      practiceStatusEl.classList.add("locked");
+    } else {
+      practiceStatusEl.textContent = "お手本を聞く前：確認できます";
+      practiceStatusEl.classList.remove("locked");
+    }
+  }
+
+  initPracticeKeyboard();
 
   // ===== 問題生成 =====
   function shuffle(arr) {
@@ -1107,7 +1237,6 @@
       pool.push({ mode: "single", type: "piano", typeName: "ピアノ", note: "C5", label: "ピアノ（高い音）" });
       return shuffle(pool).slice(0, 4);
     }
-
     SOUND_TYPES.forEach(t => {
       t.notes.forEach(n => {
         pool.push({ mode: "single", type: t.id, typeName: t.name, note: n, label: t.name });
@@ -1117,29 +1246,19 @@
   }
 
   function getPhrasePoolForDifficulty() {
-    if (difficulty === "easy") {
-      return MELODY_PHRASES.filter(p => p.tier === "easy");
-    }
-    if (difficulty === "hard") {
-      return MELODY_PHRASES.filter(p => p.tier === "hard" || p.tier === "normal");
-    }
+    if (difficulty === "easy") return MELODY_PHRASES.filter(p => p.tier === "easy");
+    if (difficulty === "hard") return MELODY_PHRASES.filter(p => p.tier === "hard" || p.tier === "normal");
     return MELODY_PHRASES.filter(p => p.tier !== "easy" || p.notes.length >= 3);
   }
 
   function buildMelodyChoices() {
     const cfg = DIFFICULTY_CONFIG[difficulty] || DIFFICULTY_CONFIG.normal;
-    const pool = getPhrasePoolForDifficulty();
-    const phrases = shuffle(pool).slice(0, 4);
+    const phrases = shuffle(getPhrasePoolForDifficulty()).slice(0, 4);
 
     if (cfg.sameInstrumentInMelody) {
       const inst = MELODY_INSTRUMENTS[Math.floor(Math.random() * MELODY_INSTRUMENTS.length)];
       return phrases.map(p => ({
-        mode: "melody",
-        type: inst.id,
-        typeName: inst.name,
-        notes: p.notes,
-        stepMs: p.stepMs,
-        label: `${inst.name}・${p.name}`
+        mode: "melody", type: inst.id, typeName: inst.name, notes: p.notes, stepMs: p.stepMs, label: `${inst.name}・${p.name}`
       }));
     }
 
@@ -1147,14 +1266,20 @@
     return phrases.map((p, i) => {
       const inst = insts[i % insts.length];
       return {
-        mode: "melody",
-        type: inst.id,
-        typeName: inst.name,
-        notes: p.notes,
-        stepMs: p.stepMs,
-        label: `${inst.name}・${p.name}`
+        mode: "melody", type: inst.id, typeName: inst.name, notes: p.notes, stepMs: p.stepMs, label: `${inst.name}・${p.name}`
       };
     });
+  }
+
+  function buildPitchChoices() {
+    const picked = shuffle(OCTAVE_NOTES).slice(0, 4);
+    return picked.map(item => ({
+      mode: "pitch",
+      type: "piano",
+      typeName: "ピアノ",
+      note: item.note,
+      label: item.name
+    }));
   }
 
   const pads = Array.from(document.querySelectorAll(".pad"));
@@ -1163,34 +1288,57 @@
   const feedbackEl = document.getElementById("feedback");
 
   function setupQuestion() {
-    currentChoices = gameMode === "melody" ? buildMelodyChoices() : buildSingleChoices();
+    if (gameMode === "pitch") {
+      currentChoices = buildPitchChoices();
+    } else if (gameMode === "melody") {
+      currentChoices = buildMelodyChoices();
+    } else {
+      currentChoices = buildSingleChoices();
+    }
+
     correctChoiceIndex = Math.floor(Math.random() * 4);
     selectedPadIndex = null;
     answered = false;
+    modelHeardInPitchMode = false;
 
     const diffLabel = DIFFICULTY_CONFIG[difficulty].label;
-    const modeName = gameMode === "melody" ? "メロディーモード" : "単音モード";
+    const modeName =
+      gameMode === "pitch" ? "絶対音感モード" :
+      gameMode === "melody" ? "メロディーモード" : "単音モード";
+
     document.getElementById("mode-badge").textContent = `${modeName}・${diffLabel}`;
     document.getElementById("question-counter").textContent = `第 ${questionIndex + 1} 問 / 全 ${TOTAL_QUESTIONS} 問`;
     document.getElementById("score-counter").textContent = `正解数: ${score}`;
-    document.getElementById("hint-text").textContent =
-      gameMode === "melody"
-        ? `お手本とおなじメロディー（${diffLabel}）を4つの中からえらんでください`
-        : `お手本とおなじ音（${diffLabel}）を4つの中からえらんでください`;
+
+    keyboardBox.hidden = (gameMode !== "pitch");
+    if (gameMode === "pitch") {
+      setPracticeKeyboardLocked(false);
+      document.getElementById("hint-text").textContent =
+        "お手本を聞く前に練習用鍵盤で確認できます。お手本を鳴らすと鍵盤はロックされます。";
+    } else if (gameMode === "melody") {
+      document.getElementById("hint-text").textContent =
+        `お手本とおなじメロディー（${diffLabel}）を4つの中からえらんでください`;
+    } else {
+      document.getElementById("hint-text").textContent =
+        `お手本とおなじ音（${diffLabel}）を4つの中からえらんでください`;
+    }
 
     pads.forEach((pad) => {
       pad.classList.remove("selected", "correct", "wrong");
       pad.disabled = false;
       pad.setAttribute("aria-pressed", "false");
-      pad.querySelector(".pad-sub").textContent = "音をきく";
+      pad.querySelector(".pad-sub").textContent = gameMode === "pitch" ? "候補をえらぶ" : "音をきく";
     });
 
     btnDecide.disabled = true;
     btnDecide.hidden = false;
     btnNext.hidden = true;
-    feedbackEl.textContent = "「音を鳴らす」ボタンを押してお手本を聞いてね。";
+    feedbackEl.textContent =
+      gameMode === "pitch"
+        ? "練習用鍵盤で音を確認したら、「音を鳴らす」でお手本を聞いてね。"
+        : "「音を鳴らす」ボタンを押してお手本を聞いてね。";
 
-    announce(`${modeName}、${diffLabel}、第${questionIndex + 1}問です。音を鳴らすボタンを押して、お手本を聞いてください。`);
+    announce(`${modeName}、${diffLabel}、第${questionIndex + 1}問です。`);
   }
 
   function startGame(mode) {
@@ -1215,14 +1363,16 @@
   // ===== イベント設定 =====
   document.getElementById("btn-start-single").addEventListener("click", () => startGame("single"));
   document.getElementById("btn-start-melody").addEventListener("click", () => startGame("melody"));
+  document.getElementById("btn-start-pitch").addEventListener("click", () => startGame("pitch"));
   document.getElementById("btn-rules-start-single").addEventListener("click", () => startGame("single"));
   document.getElementById("btn-rules-start-melody").addEventListener("click", () => startGame("melody"));
+  document.getElementById("btn-rules-start-pitch").addEventListener("click", () => startGame("pitch"));
   document.getElementById("btn-retry").addEventListener("click", () => startGame(gameMode));
 
   document.getElementById("btn-rules").addEventListener("click", () => {
     ensureAudio();
     showScreen("rules");
-    announce("ルール説明。かんたん、ふつう、むずかしいからえらび、単音モードかメロディーモードではじめます。全5問です。");
+    announce("ルール説明。絶対音感モードではお手本を鳴らすと練習用鍵盤がロックされます。");
   });
 
   document.getElementById("btn-rules-back").addEventListener("click", () => showScreen("title"));
@@ -1233,6 +1383,15 @@
   document.getElementById("btn-play-model").addEventListener("click", () => {
     const target = currentChoices[correctChoiceIndex];
     playSoundItem(target);
+
+    if (gameMode === "pitch" && !answered) {
+      modelHeardInPitchMode = true;
+      setPracticeKeyboardLocked(true);
+      feedbackEl.textContent = "お手本を聞きました！練習用鍵盤はロックされました。4つからえらんでね。";
+      announce("お手本の音です。練習用鍵盤はロックされました。");
+      return;
+    }
+
     feedbackEl.textContent =
       gameMode === "melody"
         ? "お手本のメロディーが鳴りました！同じボタンをえらんでね。"
@@ -1244,13 +1403,16 @@
   pads.forEach((pad, idx) => {
     pad.addEventListener("click", () => {
       if (answered) return;
-      playSoundItem(currentChoices[idx]);
+      // 絶対音感モードでは、4つのボタンは選択肢の選択のみ（音は鳴らさない）
+      if (gameMode !== "pitch") {
+        playSoundItem(currentChoices[idx]);
+      }
       selectedPadIndex = idx;
       pads.forEach((p, i) => {
         const isSel = i === idx;
         p.classList.toggle("selected", isSel);
         p.setAttribute("aria-pressed", String(isSel));
-        p.querySelector(".pad-sub").textContent = isSel ? "えらび中" : "音をきく";
+        p.querySelector(".pad-sub").textContent = isSel ? "えらび中" : (gameMode === "pitch" ? "候補をえらぶ" : "音をきく");
       });
       btnDecide.disabled = false;
       feedbackEl.textContent = `${idx + 1}ばんのボタンをえらび中です。「これで決定」で答え合わせ！`;
@@ -1263,12 +1425,17 @@
     if (selectedPadIndex === null || answered) return;
     clearScheduledNotes();
     answered = true;
+    if (gameMode === "pitch") {
+      setPracticeKeyboardLocked(true);
+    }
+
     const isCorrect = selectedPadIndex === correctChoiceIndex;
 
     pads.forEach((p, i) => {
       p.disabled = true;
       if (i === correctChoiceIndex) p.classList.add("correct");
       if (i === selectedPadIndex && !isCorrect) p.classList.add("wrong");
+      p.querySelector(".pad-sub").textContent = currentChoices[i].label;
     });
 
     const ans = currentChoices[correctChoiceIndex];
